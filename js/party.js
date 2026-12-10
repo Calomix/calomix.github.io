@@ -266,13 +266,15 @@ window.addEventListener("pageshow", () => {
 function positionHalo() {
   const logo = heroLogo.getBoundingClientRect();
   if (!logo.width) return;
+  const logoTop = logo.top - hero.getBoundingClientRect().top;
+  hero.style.setProperty("--logo-center", `${logoTop + logo.height / 2}px`);
 
   // Leave room for the curve at the logo's shoulders, including parallax.
   const radius = halo.offsetWidth / 2;
   const shoulder = Math.min(radius, logo.width / 2 + 12);
   const drop = radius - Math.sqrt(radius ** 2 - shoulder ** 2);
   const clearance = Math.max(26, Math.min(46, logo.width * .115));
-  const top = Math.max(8, logo.top - scene.getBoundingClientRect().top - drop - clearance);
+  const top = Math.max(8, logoTop - drop - clearance);
   scene.style.setProperty("--halo-top", `${Math.round(top)}px`);
 }
 
@@ -493,13 +495,14 @@ function setView(x, y) {
 
 function setupTilt() {
   const orientation = window.DeviceOrientationEvent;
-  if (!window.isSecureContext || !orientation) return () => {};
+  if (!window.isSecureContext || !orientation) return null;
 
   const touchScreen = matchMedia("(pointer: coarse)");
   const tools = document.querySelector("#motion-tools");
   const button = document.querySelector("#motion-button");
   const status = document.querySelector("#motion-status");
   const needsPermission = typeof orientation.requestPermission === "function";
+  let requestedPermission = false;
   let permitted = !needsPermission;
   let enabled = !needsPermission;
   let inView = false;
@@ -553,23 +556,34 @@ function setupTilt() {
     }
   }
 
-  button.addEventListener("click", async () => {
-    if (!permitted) {
-      button.disabled = true;
-      try {
-        permitted = await orientation.requestPermission() === "granted";
-      } catch {
-        permitted = false;
-      } finally {
-        button.disabled = false;
-      }
-      status.hidden = permitted;
-      if (!permitted) return;
+  async function requestTiltPermission() {
+    requestedPermission = true;
+    button.disabled = true;
+    try {
+      permitted = await orientation.requestPermission() === "granted";
+    } catch {
+      permitted = false;
+    } finally {
+      button.disabled = false;
     }
+    status.hidden = permitted;
+    return permitted;
+  }
 
-    enabled = !enabled;
+  function setEnabled(next) {
+    enabled = next;
     button.setAttribute("aria-pressed", String(enabled));
     updateListener();
+  }
+
+  async function enableOnStart() {
+    if (!needsPermission || requestedPermission || !touchScreen.matches || reducedMotion.matches) return;
+    if (await requestTiltPermission()) setEnabled(true);
+  }
+
+  button.addEventListener("click", async () => {
+    if (!permitted && !(await requestTiltPermission())) return;
+    setEnabled(!enabled);
   });
 
   new IntersectionObserver(([entry]) => {
@@ -581,10 +595,10 @@ function setupTilt() {
   touchScreen.addEventListener("change", updateListener);
   reducedMotion.addEventListener("change", updateListener);
   updateListener();
-  return recenter;
+  return { recenter, enableOnStart };
 }
 
-const recenterTilt = setupTilt();
+const tilt = setupTilt();
 
 hero.addEventListener("pointermove", event => {
   if (reducedMotion.matches || event.pointerType === "touch") return;
@@ -599,7 +613,7 @@ hero.addEventListener("pointermove", event => {
 function resetPointer() {
   if (!pointerActive) return;
   pointerActive = false;
-  recenterTilt();
+  tilt?.recenter();
   setView(0, 0);
 }
 
@@ -620,7 +634,7 @@ window.addEventListener("keydown", event => {
   switch (event.key) {
     case "Escape":
       pointerActive = false;
-      recenterTilt();
+      tilt?.recenter();
       setView(0, 0);
       return;
     case "ArrowLeft":
@@ -690,6 +704,7 @@ function fadeOpacity(element, from, to, duration) {
 }
 
 document.querySelector("#start").addEventListener("click", async () => {
+  await tilt?.enableOnStart();
   document.body.dataset.stage = "greeting";
   heroContent.inert = true;
   siteHeader.inert = true;
@@ -700,13 +715,13 @@ document.querySelector("#start").addEventListener("click", async () => {
     fadeOpacity(siteHeader, 1, 0, 380),
     fadeOpacity(greeting, 0, 1, 380)
   ]);
-  heroContent.hidden = true;
+  heroContent.style.visibility = "hidden";
   siteHeader.hidden = true;
 
   window.setTimeout(async () => {
-    welcome.hidden = true;
+    welcome.inert = true;
     heroHome.hidden = false;
-    heroContent.hidden = false;
+    heroContent.style.visibility = "";
     document.body.dataset.stage = "home";
     positionHalo();
     await Promise.all([

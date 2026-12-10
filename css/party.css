@@ -4,6 +4,7 @@
 
 html,
 body {
+  --profile-peek: clamp(6.5rem, 17svh, 10rem);
   margin: 0;
   background: #030914;
   color: #f4f0ee;
@@ -314,7 +315,7 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 [data-stage="home"] .scene::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 0 var(--profile-peek);
   height: clamp(7rem, 22svh, 14rem);
   background: linear-gradient(180deg, transparent, #060e18c7 64%, #07131d);
 }
@@ -332,9 +333,20 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   text-align: center;
 }
 
+.hero-content .logo,
+.welcome {
+  position: relative;
+  top: calc(-1 * clamp(.75rem, 2.5svh, 1.5rem));
+}
+
 .welcome {
   display: grid;
   justify-items: center;
+}
+
+/* Keep the welcome row in the grid so the logo stays put after the greeting. */
+[data-stage="home"] .welcome {
+  visibility: hidden;
 }
 
 .welcome h1 {
@@ -361,7 +373,7 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 
 .hero-scroll {
   position: absolute;
-  bottom: max(4.5rem, env(safe-area-inset-bottom));
+  bottom: calc(var(--profile-peek) + 1.25rem);
   left: 50%;
   min-height: 3.1rem;
   padding-inline: 1.15rem;
@@ -380,6 +392,10 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   display: grid;
   justify-items: end;
   gap: .5rem;
+}
+
+[data-stage="home"] .motion-tools {
+  bottom: calc(var(--profile-peek) + 1.25rem);
 }
 
 .motion-button {
@@ -414,9 +430,13 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 }
 
 .greeting h1 {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--logo-center, 50%);
+  translate: 0 -50%;
   margin: 0;
   color: #fff2e9;
-  font-size: clamp(4rem, 16vw, 13rem);
+  font-size: clamp(4rem, min(16vw, 37svh), 13rem);
   font-weight: 700;
   line-height: .94;
   letter-spacing: -.075em;
@@ -429,6 +449,8 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 }
 
 .greeting h1 small {
+  position: absolute;
+  inset: 100% 0 auto;
   display: block;
   margin-top: 1.45rem;
   translate: clamp(.65rem, 3vw, 1.75rem) 0;
@@ -446,6 +468,10 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 .portal {
   position: relative;
   background: #0b111b;
+}
+
+[data-stage="home"] .portal {
+  margin-top: calc(-1 * var(--profile-peek));
 }
 
 .segment {
@@ -752,11 +778,20 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 }
 
 @media (max-height: 440px) {
+  body { --profile-peek: clamp(4.5rem, 20svh, 6.5rem); }
   .hero-content,
   .greeting { padding-block: 3.6rem 2.4rem; }
   .hero-content .logo { width: min(30vw, 25svh); }
   .welcome h1 { margin-block: .75rem; font-size: min(6.9vw, 2.7rem); }
   .motion-status { max-width: 9rem; }
+  .hero-scroll { left: 1rem; transform: none; }
+}
+
+@media (max-width: 520px) {
+  .hero-content:has(.motion-tools:not([hidden])) .hero-scroll {
+    left: max(1rem, env(safe-area-inset-left));
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
