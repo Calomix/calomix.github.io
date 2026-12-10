@@ -65,6 +65,14 @@
           <span data-i18n="explore">Explorá</span><span class="ui-icon mobi-mbri mobi-mbri-down" aria-hidden="true"></span>
         </a>
       </div>
+      <div class="motion-tools" id="motion-tools" hidden>
+        <p class="motion-status" id="motion-status" role="status" data-i18n="motionDenied" hidden>El navegador no dio permiso para usar el movimiento.</p>
+        <button type="button" class="glass glass-button motion-button" id="motion-button"
+          aria-label="Movimiento del fondo" data-i18n-label="motionLabel" aria-pressed="false">
+          <span class="ui-icon mobi-mbri mobi-mbri-mobile-horizontal" aria-hidden="true"></span>
+          <span data-i18n="motionControl">Movimiento</span>
+        </button>
+      </div>
     </div>
 
     <div class="greeting" id="greeting" hidden>
@@ -156,6 +164,32 @@
               <a class="glass glass-button project-repo" href="https://github.com/Calomix/calomix.github.io" aria-labelledby="eclipse-repo-label eclipse-project-title">
                 <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="eclipse-repo-label">GitHub</span>
               </a>
+            </div>
+          </article>
+          <article class="project-slide" aria-labelledby="jmpy-project-title">
+            <div class="project-preview">
+              <img class="project-frame" data-active-frame src="assets/images/projects/jmpy-cover.webp" width="1120" height="520" loading="lazy"
+                alt="Portada de JM Paraguay con una vista aérea de Schoenstatt" data-i18n-alt="jmpyCoverAlt">
+              <img class="project-frame" aria-hidden="true" src="assets/images/projects/jmpy-registration.webp" width="1120" height="630" loading="lazy"
+                alt="Primera pantalla del registro de cuenta de JM Paraguay" data-i18n-alt="jmpyRegistrationAlt">
+              <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
+                <span data-frame-count aria-hidden="true">1 / 2</span>
+                <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="project-details">
+              <div>
+                <h3 id="jmpy-project-title">JM Paraguay</h3>
+                <p data-i18n="jmpyProject">Plataforma para publicar eventos, gestionar inscripciones y coordinar reservas de Casa JM.</p>
+              </div>
+              <span class="project-links">
+                <a class="glass glass-button project-repo" href="https://jmparaguay.com/" aria-labelledby="jmpy-site-label jmpy-project-title">
+                  <span class="ui-icon mobi-mbri mobi-mbri-globe" aria-hidden="true"></span><span id="jmpy-site-label" data-i18n="projectSite">Ver sitio</span>
+                </a>
+                <a class="glass glass-button project-repo" href="https://github.com/Calomix/JMParaguay" aria-labelledby="jmpy-repo-label jmpy-project-title">
+                  <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="jmpy-repo-label" data-i18n="projectLandingRepo">GitHub de la portada</span>
+                </a>
+              </span>
             </div>
           </article>
         </div>

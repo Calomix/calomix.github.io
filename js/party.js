@@ -232,6 +232,8 @@ const dust = document.querySelector(".dust");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const welcome = document.querySelector("#welcome");
 const heroContent = document.querySelector("#hero-content");
+const heroLogo = heroContent.querySelector(".logo");
+const halo = scene.querySelector(".effect");
 const heroHome = document.querySelector("#hero-home");
 const greeting = document.querySelector("#greeting");
 const portal = document.querySelector("#portal");
@@ -260,6 +262,23 @@ window.scrollTo(0, 0);
 window.addEventListener("pageshow", () => {
   if (document.body.dataset.stage === "welcome") window.scrollTo(0, 0);
 });
+
+function positionHalo() {
+  const logo = heroLogo.getBoundingClientRect();
+  if (!logo.width) return;
+
+  // Leave room for the curve at the logo's shoulders, including parallax.
+  const radius = halo.offsetWidth / 2;
+  const shoulder = Math.min(radius, logo.width / 2 + 12);
+  const drop = radius - Math.sqrt(radius ** 2 - shoulder ** 2);
+  const clearance = Math.max(26, Math.min(46, logo.width * .115));
+  const top = Math.max(8, logo.top - scene.getBoundingClientRect().top - drop - clearance);
+  scene.style.setProperty("--halo-top", `${Math.round(top)}px`);
+}
+
+const haloResize = new ResizeObserver(positionHalo);
+[hero, heroLogo, welcome].forEach(element => haloResize.observe(element));
+positionHalo();
 
 function drawSky() {
   const width = scene.clientWidth + padding * 2;
@@ -472,6 +491,101 @@ function setView(x, y) {
   scene.style.setProperty("--look-y", lookY);
 }
 
+function setupTilt() {
+  const orientation = window.DeviceOrientationEvent;
+  if (!window.isSecureContext || !orientation) return () => {};
+
+  const touchScreen = matchMedia("(pointer: coarse)");
+  const tools = document.querySelector("#motion-tools");
+  const button = document.querySelector("#motion-button");
+  const status = document.querySelector("#motion-status");
+  const needsPermission = typeof orientation.requestPermission === "function";
+  let permitted = !needsPermission;
+  let enabled = !needsPermission;
+  let inView = false;
+  let listening = false;
+  let neutral;
+  let lastUpdate = -Infinity;
+
+  function recenter() {
+    neutral = undefined;
+    lastUpdate = -Infinity;
+  }
+
+  function followTilt({ beta, gamma, timeStamp }) {
+    if (reducedMotion.matches) {
+      updateListener();
+      return;
+    }
+    if (pointerActive || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+
+    const angle = window.screen.orientation?.angle ?? window.orientation ?? 0;
+    if (!neutral || neutral.angle !== angle) {
+      neutral = { beta, gamma, angle };
+      setView(0, 0);
+      return;
+    }
+
+    if (timeStamp - lastUpdate < 45) return;
+    lastUpdate = timeStamp;
+    const radians = angle * Math.PI / 180;
+    const side = gamma - neutral.gamma;
+    const forward = ((beta - neutral.beta + 540) % 360) - 180;
+    const x = .75 * clamp((side * Math.cos(radians) + forward * Math.sin(radians)) / 22);
+    const y = .75 * clamp((forward * Math.cos(radians) - side * Math.sin(radians)) / 22);
+
+    if (Math.abs(x - lookX) >= .02 || Math.abs(y - lookY) >= .02) setView(x, y);
+  }
+
+  function updateListener() {
+    const available = touchScreen.matches && !reducedMotion.matches;
+    tools.hidden = !available || !needsPermission;
+    const shouldListen = available && enabled && inView && !document.hidden;
+    if (shouldListen === listening) return;
+
+    listening = shouldListen;
+    recenter();
+    if (listening) {
+      window.addEventListener("deviceorientation", followTilt, { passive: true });
+    } else {
+      window.removeEventListener("deviceorientation", followTilt);
+      if (!pointerActive) setView(0, 0);
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    if (!permitted) {
+      button.disabled = true;
+      try {
+        permitted = await orientation.requestPermission() === "granted";
+      } catch {
+        permitted = false;
+      } finally {
+        button.disabled = false;
+      }
+      status.hidden = permitted;
+      if (!permitted) return;
+    }
+
+    enabled = !enabled;
+    button.setAttribute("aria-pressed", String(enabled));
+    updateListener();
+  });
+
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .2;
+    updateListener();
+  }, { threshold: .2 }).observe(hero);
+
+  document.addEventListener("visibilitychange", updateListener);
+  touchScreen.addEventListener("change", updateListener);
+  reducedMotion.addEventListener("change", updateListener);
+  updateListener();
+  return recenter;
+}
+
+const recenterTilt = setupTilt();
+
 hero.addEventListener("pointermove", event => {
   if (reducedMotion.matches || event.pointerType === "touch") return;
   const bounds = scene.getBoundingClientRect();
@@ -485,6 +599,7 @@ hero.addEventListener("pointermove", event => {
 function resetPointer() {
   if (!pointerActive) return;
   pointerActive = false;
+  recenterTilt();
   setView(0, 0);
 }
 
@@ -505,6 +620,7 @@ window.addEventListener("keydown", event => {
   switch (event.key) {
     case "Escape":
       pointerActive = false;
+      recenterTilt();
       setView(0, 0);
       return;
     case "ArrowLeft":
@@ -592,6 +708,7 @@ document.querySelector("#start").addEventListener("click", async () => {
     heroHome.hidden = false;
     heroContent.hidden = false;
     document.body.dataset.stage = "home";
+    positionHalo();
     await Promise.all([
       fadeOpacity(greeting, 1, 0, 420),
       fadeOpacity(heroContent, 0, 1, 420)
