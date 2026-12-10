@@ -1,0 +1,16 @@
+# Archivos locales de herramientas
+.mimocode/
+.cursor/
+.vscode/
+.idea/
+
+# Archivos generados y del sistema
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuración privada
+.env
+.env.*
+!.env.example
