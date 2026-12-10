@@ -1,0 +1,142 @@
+.glass {
+  --glass-tint: #1a2636df;
+  border: 1px solid #e4edff37;
+  background:
+    linear-gradient(145deg, #ffffff12, transparent 48%, #aecbff06),
+    var(--glass-tint);
+  box-shadow:
+    inset 1px 0 0 #ffa8ad30,
+    inset -1px 0 0 #82dfff36,
+    0 12px 36px #02050e35;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .glass {
+    --glass-tint: #26334844;
+    backdrop-filter: blur(var(--glass-blur, 10px)) saturate(1.24);
+  }
+
+  /* Controls inside a glass surface share its blur, with a second tinted edge. */
+  .glass .glass:not(.language-options) {
+    backdrop-filter: none;
+  }
+}
+
+.glass-button {
+  --glass-blur: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.8rem;
+  padding: .65rem 1.2rem;
+  border-radius: 999px;
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.glass-button:hover {
+  border-color: #edf3ff92;
+  background-color: #c5ddff30;
+}
+
+.ui-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.25em;
+  font-size: 1.03em;
+  line-height: 1;
+}
+
+.language-picker {
+  position: relative;
+  flex: none;
+}
+
+.language-picker summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 2.55rem;
+  padding: 0 .75rem;
+  border: 1px solid #e4edff2d;
+  border-radius: 999px;
+  background: #dceaff13;
+  font-size: .78rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.language-picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-picker summary::after {
+  content: "";
+  width: .32rem;
+  height: .32rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-.1rem) rotate(45deg);
+}
+
+.language-options {
+  position: absolute;
+  top: calc(100% + .6rem);
+  right: 0;
+  display: grid;
+  min-width: 9rem;
+  padding: .35rem;
+  border-radius: 1rem;
+  background-color: #121b2cf2;
+}
+
+.language-options button {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.6rem;
+  padding: .45rem .7rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.locale-glyph {
+  display: grid;
+  width: 1.85rem;
+  flex: none;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  font-size: .67rem;
+  font-weight: 650;
+  line-height: 1.35rem;
+  opacity: .72;
+}
+
+.language-options button:is(:hover, [aria-pressed="true"]) {
+  border-color: #ceddff35;
+  background: #b0cafa21;
+}
+
+:is(a, button, summary):focus-visible {
+  outline: 2px solid #ffd0bd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-button { transition: none; }
+}
