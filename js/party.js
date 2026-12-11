@@ -21,9 +21,12 @@
     function register(slide, project) {
       slide.dataset.projectIndex = project.index;
       const frames = Array.from(slide.querySelectorAll(".project-frame"));
+      const count = slide.querySelector("[data-frame-count]");
       const button = slide.querySelector(".project-image-next");
-      if (button && frames.length > 1) button.hidden = false;
-      project.views.push({ frames, count: slide.querySelector("[data-frame-count]") });
+      if (button) button.hidden = frames.length < 2;
+      const view = { frames, count };
+      project.views.push(view);
+      showFrame(view, project.frame);
     }
 
     function copySlide(project) {
@@ -108,19 +111,21 @@
       if (nextSlide) center(nextSlide);
     }
 
+    function showFrame({ frames, count }, activeIndex) {
+      frames.forEach((frame, index) => {
+        const active = index === activeIndex;
+        frame.toggleAttribute("data-active-frame", active);
+        if (active) frame.removeAttribute("aria-hidden");
+        else frame.setAttribute("aria-hidden", "true");
+      });
+      if (count) count.textContent = `${activeIndex + 1} / ${frames.length}`;
+    }
+
     function advanceFrame(project) {
       const total = project.views[0].frames.length;
       if (total < 2) return;
       project.frame = (project.frame + 1) % total;
-      project.views.forEach(({ frames, count }) => {
-        frames.forEach((frame, index) => {
-          const active = index === project.frame;
-          frame.toggleAttribute("data-active-frame", active);
-          if (active) frame.removeAttribute("aria-hidden");
-          else frame.setAttribute("aria-hidden", "true");
-        });
-        if (count) count.textContent = `${project.frame + 1} / ${total}`;
-      });
+      project.views.forEach(view => showFrame(view, project.frame));
     }
 
     function autoplayEnabled() {
@@ -227,7 +232,8 @@
 
 const scene = document.querySelector(".scene");
 const hero = document.querySelector(".eclipse-hero");
-const starLayers = document.querySelectorAll(".stars");
+const starfield = document.querySelector(".starfield");
+const starLayers = starfield.querySelectorAll(".stars");
 const dust = document.querySelector(".dust");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const welcome = document.querySelector("#welcome");
@@ -283,10 +289,9 @@ const haloResize = new ResizeObserver(positionHalo);
 positionHalo();
 
 function drawSky() {
-  const width = scene.clientWidth + padding * 2;
-  const height = scene.clientHeight + padding * 2;
+  const width = starfield.clientWidth + padding * 2;
+  const height = starfield.clientHeight + padding * 2;
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-  drawDust(width, height);
 
   starLayers.forEach((layer, depth) => {
     layer.width = Math.round(width * pixelRatio);
@@ -476,21 +481,26 @@ const skyVisibility = new IntersectionObserver(entries => {
     }
   });
 }, { rootMargin: "240px 0px" });
-document.querySelectorAll(".section-sky").forEach(canvas => {
+document.querySelectorAll(".section-sky canvas").forEach(canvas => {
   skyResize.observe(canvas);
   skyVisibility.observe(canvas);
 });
 
 let lookX = 0;
 let lookY = 0;
+let viewFrame = 0;
 let pointerActive = false;
 const clamp = value => Math.min(1, Math.max(-1, value));
 
 function setView(x, y) {
   lookX = clamp(x);
   lookY = clamp(y);
-  scene.style.setProperty("--look-x", lookX);
-  scene.style.setProperty("--look-y", lookY);
+  if (viewFrame) return;
+  viewFrame = requestAnimationFrame(() => {
+    viewFrame = 0;
+    document.body.style.setProperty("--look-x", lookX);
+    document.body.style.setProperty("--look-y", lookY);
+  });
 }
 
 function setupTilt() {
@@ -505,7 +515,6 @@ function setupTilt() {
   let requestedPermission = false;
   let permitted = !needsPermission;
   let enabled = !needsPermission;
-  let inView = false;
   let listening = false;
   let neutral;
   let lastUpdate = -Infinity;
@@ -543,7 +552,7 @@ function setupTilt() {
   function updateListener() {
     const available = touchScreen.matches && !reducedMotion.matches;
     tools.hidden = !available || !needsPermission;
-    const shouldListen = available && enabled && inView && !document.hidden;
+    const shouldListen = available && enabled && !document.hidden;
     if (shouldListen === listening) return;
 
     listening = shouldListen;
@@ -586,11 +595,6 @@ function setupTilt() {
     setEnabled(!enabled);
   });
 
-  new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .2;
-    updateListener();
-  }, { threshold: .2 }).observe(hero);
-
   document.addEventListener("visibilitychange", updateListener);
   touchScreen.addEventListener("change", updateListener);
   reducedMotion.addEventListener("change", updateListener);
@@ -600,15 +604,14 @@ function setupTilt() {
 
 const tilt = setupTilt();
 
-hero.addEventListener("pointermove", event => {
+window.addEventListener("pointermove", event => {
   if (reducedMotion.matches || event.pointerType === "touch") return;
-  const bounds = scene.getBoundingClientRect();
   pointerActive = true;
   setView(
-    (event.clientX - bounds.left) / bounds.width * 2 - 1,
-    (event.clientY - bounds.top) / bounds.height * 2 - 1
+    event.clientX / window.innerWidth * 2 - 1,
+    event.clientY / window.innerHeight * 2 - 1
   );
-});
+}, { passive: true });
 
 function resetPointer() {
   if (!pointerActive) return;
@@ -617,9 +620,12 @@ function resetPointer() {
   setView(0, 0);
 }
 
-hero.addEventListener("pointerleave", resetPointer);
+document.documentElement.addEventListener("pointerleave", resetPointer);
 window.addEventListener("blur", resetPointer);
-reducedMotion.addEventListener("change", resetPointer);
+reducedMotion.addEventListener("change", () => {
+  pointerActive = false;
+  setView(0, 0);
+});
 
 const arrowDirections = {
   ArrowLeft: [-1, 0],
@@ -629,7 +635,7 @@ const arrowDirections = {
 };
 
 window.addEventListener("keydown", event => {
-  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (reducedMotion.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.target instanceof Element && event.target.closest("[data-language-picker]")) return;
   switch (event.key) {
     case "Escape":
@@ -649,7 +655,10 @@ window.addEventListener("keydown", event => {
   }
 });
 
-new ResizeObserver(drawSky).observe(scene);
+new ResizeObserver(drawSky).observe(starfield);
+new ResizeObserver(() => {
+  drawDust(scene.clientWidth + padding * 2, scene.clientHeight + padding * 2);
+}).observe(scene);
 
 let activeMenuLink;
 let menuFrame = 0;
@@ -723,17 +732,20 @@ document.querySelector("#start").addEventListener("click", async () => {
     heroHome.hidden = false;
     heroContent.style.visibility = "";
     document.body.dataset.stage = "home";
+    portal.inert = true;
+    portal.hidden = false;
     positionHalo();
     await Promise.all([
       fadeOpacity(greeting, 1, 0, 420),
-      fadeOpacity(heroContent, 0, 1, 420)
+      fadeOpacity(heroContent, 0, 1, 420),
+      fadeOpacity(portal, 0, 1, 420)
     ]);
     greeting.hidden = true;
     heroContent.inert = false;
     siteHeader.hidden = false;
     siteHeader.inert = false;
     siteNav.hidden = false;
-    portal.hidden = false;
+    portal.inert = false;
     document.querySelector("#home-title").focus({ preventScroll: true });
     fadeOpacity(siteHeader, 0, 1, 240);
     scheduleMenuUpdate();

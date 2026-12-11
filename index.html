@@ -20,6 +20,12 @@
   </noscript>
 </head>
 <body data-stage="welcome">
+  <div class="starfield" aria-hidden="true">
+    <canvas class="stars stars--far"></canvas>
+    <canvas class="stars stars--middle"></canvas>
+    <canvas class="stars stars--near"></canvas>
+  </div>
+
   <header class="site-header glass" id="site-header">
     <nav id="site-nav" aria-label="Menú principal" data-i18n-label="mainNav" hidden>
       <a class="nav-home" href="#inicio" aria-label="Volver al inicio" data-i18n-label="navHome">
@@ -46,10 +52,7 @@
   <section class="eclipse-hero" id="inicio" aria-label="Calomix's Party">
     <div class="scene" aria-hidden="true">
       <div class="nebula"></div>
-      <canvas class="stars stars--far"></canvas>
       <canvas class="dust"></canvas>
-      <canvas class="stars stars--middle"></canvas>
-      <canvas class="stars stars--near"></canvas>
       <div class="effect-layer"><div class="effect"></div></div>
     </div>
 
@@ -83,7 +86,7 @@
   <div class="portal" id="portal" hidden>
     <main>
       <section class="segment" id="perfil" aria-labelledby="perfil-title">
-        <canvas class="section-sky" data-sky="profile" aria-hidden="true"></canvas>
+        <div class="section-sky" aria-hidden="true"><canvas data-sky="profile"></canvas></div>
         <div class="segment-card profile glass">
           <img class="profile-photo" src="assets/images/party-profile.webp"
             alt="Retrato de Camilo Pardo" data-i18n-alt="portrait" width="960" height="720" loading="lazy">
@@ -99,7 +102,7 @@
       </section>
 
       <section class="segment rail-section" id="codigo" aria-labelledby="codigo-title" data-carousel>
-        <canvas class="section-sky" data-sky="projects" aria-hidden="true"></canvas>
+        <div class="section-sky" aria-hidden="true"><canvas data-sky="projects"></canvas></div>
         <div class="rail-heading">
           <h2 id="codigo-title" tabindex="-1" data-i18n="projectsTitle">Código y proyectos</h2>
           <div class="rail-controls" hidden>
@@ -124,24 +127,24 @@
           </div>
         </div>
         <div class="carousel-rail project-rail" id="project-rail" role="region" aria-label="Vistas de proyectos" data-i18n-label="projectRail" tabindex="0">
-          <article class="project-slide" aria-labelledby="date-project-title">
-            <div class="project-preview project-preview--phones">
-              <img class="project-frame" data-active-frame src="assets/images/projects/date-invitation.webp" width="360" height="620" loading="lazy"
-                alt="Pantalla de invitación de ¿Salimos?" data-i18n-alt="dateInviteAlt">
-              <img class="project-frame" aria-hidden="true" src="assets/images/projects/date-plan.webp" width="360" height="620" loading="lazy"
-                alt="Pantalla para elegir qué comer en ¿Salimos?" data-i18n-alt="datePlanAlt">
+          <article class="project-slide" aria-labelledby="misioneros-project-title">
+            <div class="project-preview">
+              <img class="project-frame" data-active-frame src="assets/images/projects/misioneros-dashboard.webp" width="1120" height="560" loading="lazy"
+                alt="Panel de Misioneros con cifras y rankings de ejemplo" data-i18n-alt="misionerosDashboardAlt">
+              <img class="project-frame" aria-hidden="true" src="assets/images/projects/misioneros-listado.webp" width="1120" height="560" loading="lazy"
+                alt="Listado de Misioneros con filtros y registros ficticios" data-i18n-alt="misionerosListAlt">
               <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
-                <span data-frame-count aria-hidden="true">1 / 2</span>
+                <span data-frame-count aria-hidden="true"></span>
                 <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
               </button>
             </div>
             <div class="project-details">
               <div>
-                <h3 id="date-project-title">¿Salimos?</h3>
-                <p data-i18n="dateProject">Una app de invitaciones que también te ayuda a elegir y compartir el plan.</p>
+                <h3 id="misioneros-project-title">Web Misiones Familiares de Schoenstatt</h3>
+                <p data-i18n="misionerosProject">Sistema web que reúne inscripciones, comisiones, asistencias y puntajes de los misioneros, con filtros e informes.</p>
               </div>
-              <a class="glass glass-button project-repo" href="https://github.com/Calomix/date" aria-labelledby="date-repo-label date-project-title">
-                <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="date-repo-label">GitHub</span>
+              <a class="glass glass-button project-repo" href="https://github.com/Calomix/Web-MFS" aria-labelledby="misioneros-repo-label misioneros-project-title">
+                <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="misioneros-repo-label">GitHub</span>
               </a>
             </div>
           </article>
@@ -152,7 +155,7 @@
               <img class="project-frame project-frame--contain" aria-hidden="true" src="assets/images/projects/calomix-profile.webp" width="1120" height="399" loading="lazy"
                 alt="Sección de perfil profesional con el retrato de Camilo" data-i18n-alt="eclipseProfileAlt">
               <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
-                <span data-frame-count aria-hidden="true">1 / 2</span>
+                <span data-frame-count aria-hidden="true"></span>
                 <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
               </button>
             </div>
@@ -166,6 +169,64 @@
               </a>
             </div>
           </article>
+          <article class="project-slide" aria-labelledby="zima-project-title">
+            <div class="project-preview project-preview--brand project-preview--zima">
+              <img class="project-frame project-brand-icon" data-active-frame src="assets/images/projects/zima-icon.webp" alt="" width="256" height="256" loading="lazy">
+              <!-- Agregá acá cada captura de Zima con el mismo formato:
+              <img class="project-frame" src="assets/images/projects/zima-captura.webp" alt="Descripción de la captura" loading="lazy"> -->
+              <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
+                <span data-frame-count aria-hidden="true"></span>
+                <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="project-details">
+              <div>
+                <h3 id="zima-project-title">Zima</h3>
+                <p data-i18n="zimaProject">Asistente de voz para Windows. Se activa al decir «Zima» y puede abrir apps, buscar en la web y programar recordatorios.</p>
+              </div>
+              <a class="glass glass-button project-repo" href="https://github.com/Calomix/Zima" aria-labelledby="zima-repo-label zima-project-title">
+                <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="zima-repo-label">GitHub</span>
+              </a>
+            </div>
+          </article>
+          <article class="project-slide" aria-labelledby="date-project-title">
+            <div class="project-preview project-preview--phones">
+              <img class="project-frame" data-active-frame src="assets/images/projects/date-invitation.webp" width="360" height="620" loading="lazy"
+                alt="Pantalla de invitación de ¿Salimos?" data-i18n-alt="dateInviteAlt">
+              <img class="project-frame" aria-hidden="true" src="assets/images/projects/date-plan.webp" width="360" height="620" loading="lazy"
+                alt="Pantalla para elegir qué comer en ¿Salimos?" data-i18n-alt="datePlanAlt">
+              <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
+                <span data-frame-count aria-hidden="true"></span>
+                <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="project-details">
+              <div>
+                <h3 id="date-project-title">Date</h3>
+                <p data-i18n="dateProject">Una app de invitaciones que también te ayuda a elegir y compartir el plan.</p>
+              </div>
+              <a class="glass glass-button project-repo" href="https://github.com/Calomix/date" aria-labelledby="date-repo-label date-project-title">
+                <span class="ui-icon socicon-github" aria-hidden="true"></span><span id="date-repo-label">GitHub</span>
+              </a>
+            </div>
+          </article>
+          <article class="project-slide" aria-labelledby="agenta-project-title">
+            <div class="project-preview project-preview--brand project-preview--agenta">
+              <img class="project-frame project-brand-icon" data-active-frame src="assets/images/projects/agenta-icon.webp" alt="" width="256" height="256" loading="lazy">
+              <!-- Agregá acá cada captura de Agenta con el mismo formato:
+              <img class="project-frame" src="assets/images/projects/agenta-captura.webp" alt="Descripción de la captura" loading="lazy"> -->
+              <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
+                <span data-frame-count aria-hidden="true"></span>
+                <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="project-details">
+              <div>
+                <h3 id="agenta-project-title">Agenta</h3>
+                <p data-i18n="agentaProject">Sistema en desarrollo para automatizar la atención al cliente por WhatsApp y derivar consultas a una persona cuando haga falta.</p>
+              </div>
+            </div>
+          </article>
           <article class="project-slide" aria-labelledby="jmpy-project-title">
             <div class="project-preview">
               <img class="project-frame" data-active-frame src="assets/images/projects/jmpy-cover.webp" width="1120" height="520" loading="lazy"
@@ -173,7 +234,7 @@
               <img class="project-frame" aria-hidden="true" src="assets/images/projects/jmpy-registration.webp" width="1120" height="630" loading="lazy"
                 alt="Primera pantalla del registro de cuenta de JM Paraguay" data-i18n-alt="jmpyRegistrationAlt">
               <button type="button" class="glass glass-button project-image-next" aria-label="Siguiente imagen" data-i18n-label="projectImageNext" hidden>
-                <span data-frame-count aria-hidden="true">1 / 2</span>
+                <span data-frame-count aria-hidden="true"></span>
                 <span class="ui-icon mobi-mbri mobi-mbri-right" aria-hidden="true"></span>
               </button>
             </div>
@@ -196,7 +257,7 @@
       </section>
 
       <section class="segment social-section" id="redes" aria-labelledby="redes-title">
-        <canvas class="section-sky" data-sky="socials" aria-hidden="true"></canvas>
+        <div class="section-sky" aria-hidden="true"><canvas data-sky="socials"></canvas></div>
         <h2 id="redes-title" tabindex="-1" data-i18n="socialsTitle">Conoceme</h2>
         <div class="social-grid">
           <a class="glass social-card social-card--instagram" href="https://www.instagram.com/camilopardo020/">
@@ -228,7 +289,7 @@
     </main>
 
     <footer class="segment party-footer" id="contacto" aria-labelledby="contacto-title">
-      <canvas class="section-sky" data-sky="footer" aria-hidden="true"></canvas>
+      <div class="section-sky" aria-hidden="true"><canvas data-sky="footer"></canvas></div>
       <div class="segment-card footer-card glass">
         <h2 id="contacto-title" tabindex="-1" data-i18n="contactTitle">Contactame</h2>
         <p data-i18n="contactIntro">¿Tenés un proyecto en mente o querés conversar? Escribime y vemos cómo podemos trabajar juntos.</p>

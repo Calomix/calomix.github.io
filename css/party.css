@@ -25,21 +25,35 @@ a {
   outline-offset: 5px;
 }
 
-.scene {
+body {
   --look-x: 0;
   --look-y: 0;
-  position: absolute;
+  isolation: isolate;
+}
+
+.starfield,
+.scene {
   inset: 0;
   overflow: hidden;
-  isolation: isolate;
-  background: #030914;
   pointer-events: none;
+}
+
+.starfield {
+  position: fixed;
+  z-index: -1;
+}
+
+.scene {
+  position: absolute;
+  mask-image: linear-gradient(#000 64%, transparent);
 }
 
 .nebula,
 .stars,
 .dust,
-.effect-layer {
+.effect-layer,
+.section-sky::before,
+.section-sky canvas {
   position: absolute;
   pointer-events: none;
   transform: translate3d(
@@ -62,7 +76,8 @@ a {
 }
 
 .stars,
-.dust {
+.dust,
+.section-sky canvas {
   inset: -40px;
   width: calc(100% + 80px);
   height: calc(100% + 80px);
@@ -312,14 +327,6 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   isolation: isolate;
 }
 
-[data-stage="home"] .scene::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 var(--profile-peek);
-  height: clamp(7rem, 22svh, 14rem);
-  background: linear-gradient(180deg, transparent, #060e18c7 64%, #07131d);
-}
-
 .hero-content,
 .greeting {
   position: relative;
@@ -467,7 +474,7 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 
 .portal {
   position: relative;
-  background: #0b111b;
+  isolation: isolate;
 }
 
 [data-stage="home"] .portal {
@@ -476,69 +483,58 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
 
 .segment {
   position: relative;
-  isolation: isolate;
   display: grid;
   min-height: min(76svh, 42rem);
   align-items: center;
   padding: clamp(3.25rem, 9svh, 7rem) max(1rem, (100% - 62rem) / 2);
   scroll-margin-top: 4rem;
-  border-top: 1px solid #cbddff16;
-  background:
-    radial-gradient(ellipse at 20% 75%, #32425b60, transparent 63%),
-    radial-gradient(ellipse at 84% 21%, #60475348, transparent 56%),
-    #101925;
 }
 
 .section-sky {
+  --blend: clamp(2.5rem, 7svh, 5rem);
+  --depth: 15px;
   position: absolute;
   z-index: -1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: calc(-1 * var(--blend)) 0;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    transparent,
+    #000 calc(var(--blend) * 2),
+    #000 calc(100% - var(--blend) * 2),
+    transparent
+  );
   pointer-events: none;
+}
+
+.section-sky::before {
+  content: "";
+  inset: -40px;
+  background: var(--atmosphere);
 }
 
 #perfil {
   min-height: 0;
   padding-block: clamp(2.4rem, 6svh, 4rem) clamp(2rem, 5svh, 3.5rem);
-  border-top: 0;
-  background:
-    linear-gradient(180deg, #07131d, transparent 31%, transparent 65%, #0b1721),
-    radial-gradient(ellipse at 86% 35%, #357f79b3, transparent 59%),
-    radial-gradient(ellipse at 15% 68%, #345e8b91, transparent 65%),
-    #0b2230;
-}
-
-#perfil::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
+  --atmosphere:
     radial-gradient(ellipse 94% 112% at 83% 120%, transparent 68%, #69d9ce28 70%, #142b4414 73%, transparent 78%),
     radial-gradient(ellipse 102% 100% at 81% 110%, transparent 82%, #93d5dd17 83%, transparent 86%),
-    linear-gradient(132deg, transparent 15%, #67d5cf1f 55%, transparent 78%);
-  mask-image: linear-gradient(transparent, #000 26%, #000 65%, transparent);
-  pointer-events: none;
+    radial-gradient(ellipse at 86% 35%, #357f79b3, transparent 65%),
+    radial-gradient(ellipse at 15% 68%, #345e8b91, transparent 72%);
 }
 
 #codigo {
   align-items: start;
   min-height: min(53svh, 34rem);
   padding-block-start: clamp(1.9rem, 5.5svh, 3.5rem);
-  background:
-    linear-gradient(180deg, #0b1721, transparent 20%, transparent 79%, #151225),
-    radial-gradient(ellipse at 79% 30%, #47458b75, transparent 62%),
-    radial-gradient(ellipse at 12% 70%, #29638a65, transparent 66%),
-    #111729;
+  --atmosphere:
+    radial-gradient(ellipse at 79% 30%, #47458b9a, transparent 69%),
+    radial-gradient(ellipse at 12% 70%, #29638a76, transparent 73%);
 }
 
 #redes {
-  background:
-    linear-gradient(180deg, #151225, transparent 27%, transparent 72%, #1a111b),
-    radial-gradient(ellipse at 18% 54%, #743b6f76, transparent 55%),
-    radial-gradient(ellipse at 91% 40%, #50547d65, transparent 61%),
-    #201627;
+  --atmosphere:
+    radial-gradient(ellipse at 18% 54%, #743b6f9a, transparent 63%),
+    radial-gradient(ellipse at 91% 40%, #50547d76, transparent 68%);
 }
 
 .segment.party-footer {
@@ -546,10 +542,11 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   gap: clamp(1.75rem, 5svh, 3rem);
   min-height: 0;
   padding-block: clamp(3rem, 9svh, 6rem) max(2rem, env(safe-area-inset-bottom));
-  background:
-    linear-gradient(180deg, #1a111b, transparent 27%, #090d18 100%),
-    radial-gradient(ellipse at 70% 20%, #83424565, transparent 68%),
-    #20141e;
+  --atmosphere: radial-gradient(ellipse at 70% 35%, #83424592, transparent 72%);
+}
+
+.party-footer .section-sky {
+  bottom: 0;
 }
 
 .footer-card {
@@ -798,7 +795,9 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   .nebula,
   .stars,
   .dust,
-  .effect-layer { transition: none; }
+  .effect-layer,
+  .section-sky::before,
+  .section-sky canvas { transition: none; }
 
   .effect,
   .greeting h1,
@@ -935,6 +934,28 @@ body:is([data-stage="welcome"], [data-stage="greeting"]) .site-header {
   border-radius: clamp(.55rem, 1.6vw, .95rem);
   box-shadow: 0 .2rem 1.3rem #1f102c72;
   transform: translate(-50%, -50%);
+}
+
+.project-preview--brand {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 60%, var(--brand-glow), transparent 68%), #081321;
+}
+
+.project-preview--zima { --brand-glow: #25629d; }
+.project-preview--agenta { --brand-glow: #185c48; }
+
+.project-brand-icon {
+  position: static;
+  width: clamp(3.5rem, 14vw, 7rem);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 21%;
+  box-shadow: 0 .65rem 1.8rem #03091488;
+}
+
+.project-preview--zima .project-brand-icon {
+  width: clamp(4rem, 18vw, 9rem);
 }
 
 .project-image-next {
