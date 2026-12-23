@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!nginx.conf
+!index.html
+!page1.html
+!assets
+!assets/**
+!css
+!css/**
+!js
+!js/**
+!mockups
+!mockups/**
+!work
+!work/**
